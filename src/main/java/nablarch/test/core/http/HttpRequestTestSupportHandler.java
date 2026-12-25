@@ -56,6 +56,11 @@ public class HttpRequestTestSupportHandler implements HttpRequestHandler {
     /**
      * {@link CountDownLatch}のキー。
      * サーバ側の処理完了を待つためのラッチを格納・取得する用途に使用する。
+     * <p>
+     * nablarch-testing-jetty12 の {@code HttpServerJetty12} は、このラッチを使わず、Jetty がリクエストの処理の完了を知らせる仕組みで待つようになった。
+     * そのため、このラッチを使わない版では、このキーでラッチが格納されることはない。
+     * ラッチを使う版と組み合わせたときのために、このキーとラッチを解く処理を残している。
+     * </p>
      */
     public static final String NABLARCH_JETTY_CONNECTOR_LATCH = "nablarch.jetty.connector.larch";
 
@@ -108,6 +113,7 @@ public class HttpRequestTestSupportHandler implements HttpRequestHandler {
             convertExecutionContext(context, contextFromTest, true);
             return httpResponse;
         } finally {
+            // ラッチを使う版の HttpServerJetty12 と組み合わせたときのための処理。ラッチを使わない版では latch は null になる。
             CountDownLatch latch = context.getRequestScopedVar(NABLARCH_JETTY_CONNECTOR_LATCH);
             if (latch != null) {
                 latch.countDown();
